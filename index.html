@@ -2,330 +2,180 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Terminal Ambience Mixer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tern Amb Mixer · Upstage Systems</title>
+<meta name="description" content="Builds airport terminal ambience from your own samples: crowd loop, equipment one-shots and PA announcements, mixed live or rendered to a WAV loop.">
+<meta name="theme-color" content="#0B0E11">
+<link rel="icon" type="image/svg+xml" href="assets/logos/favicon.svg">
+<link rel="stylesheet" href="assets/app.css">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap');
+  .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+  header.app-header{background:var(--bg-raised);border-bottom:1px solid var(--border)}
+  header.app-header .wrap{display:flex;align-items:center;min-height:72px;gap:12px}
+  header.app-header img{width:56px;height:auto;display:block}
+  header.app-header .title{font-size:20px;line-height:24px}
+  header.app-header a.back{margin-left:auto;color:var(--text-muted);text-decoration:none;font:500 12px/16px var(--font-display);letter-spacing:.12em;text-transform:uppercase;min-height:44px;display:inline-flex;align-items:center}
+  header.app-header a.back:hover{color:var(--accent)}
+  .rig{display:flex;flex-direction:column;gap:24px;padding-top:24px;padding-bottom:48px}
+  .intro{font-size:15px;line-height:22px;color:var(--text-muted);max-width:72ch;margin:0}
 
-:root{
-  --bg-panel: #1c1c1e;
-  --bg-panel-alt: #242426;
-  --bg-well: #0d0d0e;
-  --accent-amber: #e8c547;
-  --accent-green: #3ecf6e;
-  --accent-red: #e8544a;
-  --text-primary: #d8d8d2;
-  --text-dim: #7a7a72;
-}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:16px 24px 24px}
+  .panel-header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:4px 0 16px}
+  .panel h2{font:600 20px/24px var(--font-display);text-transform:uppercase;letter-spacing:.02em;margin:0}
+  .engine{display:flex;align-items:center;gap:8px}
+  .power-light{width:10px;height:10px;border-radius:50%;background:var(--border-strong);transition:all .3s}
+  .power-light.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
 
-*{ box-sizing:border-box; }
+  .strips{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;padding:16px;background:var(--bg);border:1px solid var(--border);border-radius:4px}
+  .strip{flex:1 1 190px;max-width:230px;min-width:170px;display:flex;flex-direction:column;align-items:center;background:var(--bg-raised);border:1px solid var(--border);border-radius:4px;padding:12px 12px 16px}
+  .strip.master{border-color:rgba(232,163,61,.45)}
+  .strip-label{font:600 15px/20px var(--font-display);letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+  .strip.master .strip-label{color:var(--accent)}
 
-body{
-  margin:0;
-  padding:24px 12px;
-  background:transparent;
-  font-family: system-ui, -apple-system, sans-serif;
-  color: var(--text-primary);
-  display:flex;
-  justify-content:center;
-}
+  .meter{border-radius:2px;margin-bottom:10px;display:block}
+  .fader-wrap{width:44px;height:130px;position:relative;margin-bottom:8px}
+  .fader{position:absolute;top:50%;left:50%;width:130px;height:26px;transform:translate(-50%,-50%) rotate(-90deg);margin:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
+  .fader::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--border-strong)}
+  .fader::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:14px;margin-top:-5px;background:var(--text);border:1px solid var(--bg);border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,.7)}
+  .fader::-moz-range-track{height:4px;border-radius:2px;background:var(--border-strong)}
+  .fader::-moz-range-thumb{width:26px;height:14px;background:var(--text);border:1px solid var(--bg);border-radius:2px}
+  .strip.master .fader::-webkit-slider-thumb{background:var(--accent)}
+  .strip.master .fader::-moz-range-thumb{background:var(--accent)}
 
-.rack{
-  width:100%;
-  max-width:960px;
-  background:
-    repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 3px),
-    linear-gradient(180deg, var(--bg-panel-alt), var(--bg-panel));
-  border-radius:10px;
-  border:1px solid #0a0a0a;
-  box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.04);
-  padding:20px 22px 24px;
-}
+  .readout{font:500 14px/20px var(--font-mono);color:var(--accent)}
+  .sublabel,.knob-row label,.slot-title{display:block;font:500 11px/16px var(--font-display);letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted)}
 
-.panel-header{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  border-bottom:1px solid #0a0a0a;
-  padding-bottom:14px;
-  margin-bottom:18px;
-}
-.brand-name{
-  font-family:'JetBrains Mono', monospace;
-  font-weight:700;
-  font-size:15px;
-  letter-spacing:2.5px;
-}
-.brand-model{
-  display:block;
-  font-family:'JetBrains Mono', monospace;
-  font-size:9px;
-  letter-spacing:1.3px;
-  color:var(--text-dim);
-  margin-top:3px;
-}
-.power-light{
-  width:10px; height:10px;
-  border-radius:50%;
-  background:#3a1414;
-  box-shadow: inset 0 0 2px rgba(0,0,0,0.8);
-  transition: all 0.3s;
-}
-.power-light.on{
-  background: var(--accent-green);
-  box-shadow: 0 0 8px var(--accent-green), 0 0 2px var(--accent-green);
-}
+  .knob-row{width:100%;margin-top:12px;text-align:center}
+  .knob-row label{margin-bottom:6px}
+  .knob-row label output{font-family:var(--font-mono);color:var(--text);letter-spacing:0;margin-left:4px}
+  .knob-row input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:4px;background:var(--border-strong);border-radius:2px;outline:none}
+  .knob-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--accent);border:1px solid var(--bg);cursor:pointer}
+  .knob-row input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--accent);border:1px solid var(--bg);cursor:pointer}
 
-.strips{
-  display:flex;
-  gap:14px;
-  flex-wrap:wrap;
-  justify-content:center;
-  padding:16px 10px;
-  background: var(--bg-well);
-  border-radius:8px;
-  border:1px solid #050505;
-  box-shadow: inset 0 2px 6px rgba(0,0,0,0.5);
-}
+  .sample-slot{width:100%;margin-top:12px;padding-top:12px;border-top:1px dashed var(--border-strong)}
+  .slot-title{text-align:center;margin-bottom:8px}
+  .load-btn{width:100%}
+  .file-list{margin-top:8px;font:500 12px/16px var(--font-mono);color:var(--text-faint);text-align:center;word-break:break-all;max-height:48px;overflow-y:auto}
+  .file-list.has-files{color:var(--ok)}
+  .clear-link{display:block;margin:6px auto 0;background:none;border:0;padding:4px 8px;font:500 11px/16px var(--font-display);letter-spacing:.12em;text-transform:uppercase;color:var(--danger);cursor:pointer}
+  input[type=file]{display:none}
 
-.strip{
-  flex:1 1 190px;
-  max-width:220px;
-  min-width:170px;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  background: linear-gradient(180deg, #201f21, #1a191b);
-  border:1px solid #0a0a0a;
-  border-radius:6px;
-  padding:12px 10px 14px;
-}
-.strip.master{ border-color: rgba(232,197,71,0.25); }
+  .transport{display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+  .status{font:500 13px/16px var(--font-mono);letter-spacing:.08em;color:var(--text-muted);margin-left:auto}
+  .status.live{color:var(--ok)}
 
-.strip-label{
-  font-family:'JetBrains Mono', monospace;
-  font-size:11px;
-  font-weight:700;
-  letter-spacing:2px;
-  margin-bottom:10px;
-}
-
-.meter{ border-radius:2px; margin-bottom:10px; display:block; }
-
-.fader-wrap{ width:44px; height:130px; position:relative; margin-bottom:8px; }
-.fader{
-  position:absolute; top:50%; left:50%;
-  width:130px; height:26px;
-  transform: translate(-50%,-50%) rotate(-90deg);
-  margin:0; -webkit-appearance:none; appearance:none; background:transparent; cursor:pointer;
-}
-.fader::-webkit-slider-runnable-track{
-  height:5px; border-radius:3px; opacity:0.55;
-  background: linear-gradient(90deg, var(--accent-green), var(--accent-amber) 70%, var(--accent-red));
-}
-.fader::-webkit-slider-thumb{
-  -webkit-appearance:none; width:26px; height:15px; margin-top:-5px;
-  background: linear-gradient(180deg,#ececE6,#b6b6ae);
-  border:1px solid #050505; border-radius:3px; box-shadow:0 1px 2px rgba(0,0,0,0.7);
-}
-.fader::-moz-range-track{
-  height:5px; border-radius:3px; opacity:0.55;
-  background: linear-gradient(90deg, var(--accent-green), var(--accent-amber) 70%, var(--accent-red));
-}
-.fader::-moz-range-thumb{
-  width:26px; height:15px;
-  background: linear-gradient(180deg,#ececE6,#b6b6ae);
-  border:1px solid #050505; border-radius:3px;
-}
-
-.readout{ font-family:'JetBrains Mono', monospace; font-size:12px; color: var(--accent-amber); margin-bottom:2px; }
-.sublabel{ font-family:'JetBrains Mono', monospace; font-size:8px; letter-spacing:1.5px; color: var(--text-dim); }
-
-.knob-row{ width:100%; margin-top:12px; text-align:center; }
-.knob-row label{
-  display:block; font-family:'JetBrains Mono', monospace; font-size:8px;
-  letter-spacing:1.2px; color:var(--text-dim); margin-bottom:4px;
-}
-.knob-row input[type=range]{
-  width:100%; -webkit-appearance:none; appearance:none; height:4px;
-  background:#050505; border-radius:2px; outline:none;
-}
-.knob-row input[type=range]::-webkit-slider-thumb{
-  -webkit-appearance:none; width:12px; height:12px; border-radius:50%;
-  background: var(--accent-amber); border:1px solid #050505; cursor:pointer;
-}
-.knob-row input[type=range]::-moz-range-thumb{
-  width:12px; height:12px; border-radius:50%;
-  background: var(--accent-amber); border:1px solid #050505; cursor:pointer;
-}
-
-.sample-slot{
-  width:100%;
-  margin-top:12px;
-  padding-top:12px;
-  border-top:1px dashed #333;
-}
-.sample-slot label.slot-title{
-  display:block; font-family:'JetBrains Mono', monospace; font-size:8px;
-  letter-spacing:1.2px; color:var(--text-dim); margin-bottom:6px; text-align:center;
-}
-.load-btn{
-  display:block; width:100%;
-  font-family:'JetBrains Mono', monospace; font-size:9.5px; letter-spacing:1px;
-  padding:7px 4px; text-align:center;
-  background: linear-gradient(180deg, #34333588, #1e1d1f);
-  border:1px solid #3a3a3a; border-radius:4px;
-  color: var(--text-primary); cursor:pointer;
-}
-.load-btn:hover{ border-color: var(--accent-amber); }
-.file-list{
-  margin-top:6px;
-  font-family:'JetBrains Mono', monospace;
-  font-size:8.5px;
-  color: var(--text-dim);
-  text-align:center;
-  line-height:1.5;
-  word-break:break-all;
-  max-height:48px;
-  overflow-y:auto;
-}
-.file-list.has-files{ color: var(--accent-green); }
-.clear-link{
-  display:block; margin-top:4px; text-align:center;
-  font-family:'JetBrains Mono', monospace; font-size:8px;
-  color: var(--accent-red); cursor:pointer; letter-spacing:1px;
-}
-input[type=file]{ display:none; }
-
-.transport{ display:flex; align-items:center; gap:12px; margin-top:20px; }
-button{
-  font-family:'JetBrains Mono', monospace; font-size:11px; font-weight:700; letter-spacing:1.5px;
-  padding:10px 18px; border-radius:5px; border:1px solid #050505; cursor:pointer; transition: all 0.15s;
-}
-#playBtn{ background: linear-gradient(180deg, #4fdb85, #2fa863); color:#0a1c10; }
-#playBtn:disabled{ background:#333; color:#666; cursor:not-allowed; }
-#stopBtn{ background: linear-gradient(180deg, #ea6b60, #c23f34); color:#2a0805; }
-#stopBtn:disabled{ background:#333; color:#666; cursor:not-allowed; }
-.status{ font-family:'JetBrains Mono', monospace; font-size:10px; letter-spacing:2px; color: var(--text-dim); margin-left:auto; }
-
-.export{ margin-top:22px; padding:16px; background: var(--bg-well); border-radius:8px; border:1px solid #050505; }
-.export-title{ font-family:'JetBrains Mono', monospace; font-size:10px; letter-spacing:2px; color: var(--accent-amber); margin-bottom:12px; }
-.export-row{ display:flex; gap:10px; flex-wrap:wrap; }
-select{
-  font-family:'JetBrains Mono', monospace; font-size:11px;
-  background: var(--bg-panel-alt); color: var(--text-primary);
-  border:1px solid #050505; border-radius:5px; padding:9px 12px;
-}
-#exportBtn{ background: linear-gradient(180deg, #f0d060, #c9a52f); color:#241c05; flex:1; min-width:200px; }
-#exportBtn:disabled{ background:#333; color:#666; cursor:not-allowed; }
-.progress-track{ height:5px; background:#050505; border-radius:3px; margin-top:12px; overflow:hidden; }
-.progress-fill{ height:100%; width:0%; background: linear-gradient(90deg, var(--accent-green), var(--accent-amber)); transition: width 0.3s; }
-.export-note{ font-family: system-ui, sans-serif; font-size:11.5px; color: var(--text-dim); margin-top:10px; line-height:1.4; }
-
-@media (max-width:520px){ .strip{ min-width:140px; } }
+  .export-row{display:flex;gap:12px;flex-wrap:wrap}
+  .export-row .field{min-height:44px}
+  #exportBtn{flex:1;min-width:220px}
+  .progress-track{height:4px;background:var(--bg);border-radius:2px;margin-top:16px;overflow:hidden}
+  .progress-fill{height:100%;width:0%;background:var(--accent);transition:width .3s}
+  .hint{font-size:14px;line-height:20px;color:var(--text-muted);margin-top:16px;max-width:72ch}
+  @media (max-width:520px){.wrap{padding:0 16px}.strip{min-width:140px}.panel{padding:16px}}
 </style>
 </head>
 <body>
+<header class="app-header"><div class="wrap"><img src="assets/logos/tern-amb-mark-on-dark.svg" alt=""><span class="title">Tern Amb Mixer</span><a class="back" href="https://apps.upstage.systems/">All apps</a></div></header>
+<main class="wrap rig">
+  <p class="intro">Builds airport terminal ambience from your own samples. Load a crowd loop, some equipment one-shots and a few PA announcements, set the mix and how often things happen, then audition it live or render a WAV loop for QLab or vMix.</p>
 
-<div class="rack">
-  <div class="panel-header">
-    <div>
-      <span class="brand-name">TERMINAL AMBIENCE</span>
-      <span class="brand-model">MODEL TA-2 &middot; SAMPLE-BASED MIXER &middot; LOAD YOUR OWN LICENSED CLIPS</span>
-    </div>
-    <div class="power-light" id="powerLight" title="engine status"></div>
-  </div>
-
-  <div class="strips">
-    <div class="strip" data-strip="crowd">
-      <div class="strip-label">CROWD</div>
-      <canvas class="meter" id="meterCrowd" width="18" height="110"></canvas>
-      <div class="fader-wrap"><input type="range" class="fader" id="crowdLevel" min="0" max="100" value="70"></div>
-      <div class="readout" id="crowdReadout">70</div>
-      <div class="sublabel">LEVEL</div>
-      <div class="sample-slot">
-        <label class="slot-title">CROWD LOOP (1 FILE)</label>
-        <label class="load-btn" for="crowdFile">LOAD SAMPLE</label>
-        <input type="file" id="crowdFile" accept="audio/*">
-        <div class="file-list" id="crowdFileList">no sample loaded</div>
-      </div>
+  <section class="panel">
+    <div class="panel-header">
+      <h2>Mixer</h2>
+      <div class="engine"><span class="label">Engine</span><div class="power-light" id="powerLight" title="Engine status"></div></div>
     </div>
 
-    <div class="strip" data-strip="equipment">
-      <div class="strip-label">EQUIPMENT</div>
-      <canvas class="meter" id="meterEquip" width="18" height="110"></canvas>
-      <div class="fader-wrap"><input type="range" class="fader" id="equipLevel" min="0" max="100" value="55"></div>
-      <div class="readout" id="equipReadout">55</div>
-      <div class="sublabel">LEVEL</div>
-      <div class="knob-row">
-        <label>DENSITY (EVENTS/MIN)</label>
-        <input type="range" id="equipDensity" min="1" max="10" value="4">
+    <div class="strips">
+      <div class="strip" data-strip="crowd">
+        <div class="strip-label">Crowd</div>
+        <canvas class="meter" id="meterCrowd" width="18" height="110"></canvas>
+        <div class="fader-wrap"><input type="range" class="fader" id="crowdLevel" min="0" max="100" value="70" aria-label="Crowd level"></div>
+        <div class="readout" id="crowdReadout">70</div>
+        <div class="sublabel">Level</div>
+        <div class="sample-slot">
+          <span class="slot-title">Crowd loop (1 file)</span>
+          <label class="btn sm load-btn" for="crowdFile">Load sample</label>
+          <input type="file" id="crowdFile" accept="audio/*">
+          <div class="file-list" id="crowdFileList">no sample loaded</div>
+        </div>
       </div>
-      <div class="sample-slot">
-        <label class="slot-title">ONE-SHOTS (MULTIPLE OK)</label>
-        <label class="load-btn" for="equipFile">ADD SAMPLE(S)</label>
-        <input type="file" id="equipFile" accept="audio/*" multiple>
-        <div class="file-list" id="equipFileList">no samples loaded</div>
-        <span class="clear-link" id="equipClear">CLEAR</span>
+
+      <div class="strip" data-strip="equipment">
+        <div class="strip-label">Equipment</div>
+        <canvas class="meter" id="meterEquip" width="18" height="110"></canvas>
+        <div class="fader-wrap"><input type="range" class="fader" id="equipLevel" min="0" max="100" value="55" aria-label="Equipment level"></div>
+        <div class="readout" id="equipReadout">55</div>
+        <div class="sublabel">Level</div>
+        <div class="knob-row">
+          <label for="equipDensity">Events per min <output id="equipDensityOut">4</output></label>
+          <input type="range" id="equipDensity" min="1" max="10" value="4">
+        </div>
+        <div class="sample-slot">
+          <span class="slot-title">One-shots (multiple OK)</span>
+          <label class="btn sm load-btn" for="equipFile">Add samples</label>
+          <input type="file" id="equipFile" accept="audio/*" multiple>
+          <div class="file-list" id="equipFileList">no samples loaded</div>
+          <button type="button" class="clear-link" id="equipClear">Clear</button>
+        </div>
+      </div>
+
+      <div class="strip" data-strip="announce">
+        <div class="strip-label">PA announce</div>
+        <canvas class="meter" id="meterAnnounce" width="18" height="110"></canvas>
+        <div class="fader-wrap"><input type="range" class="fader" id="announceLevel" min="0" max="100" value="65" aria-label="PA announce level"></div>
+        <div class="readout" id="announceReadout">65</div>
+        <div class="sublabel">Level</div>
+        <div class="knob-row">
+          <label for="announceInterval">Avg gap (sec) <output id="announceIntervalOut">60</output></label>
+          <input type="range" id="announceInterval" min="20" max="150" value="60">
+        </div>
+        <div class="sample-slot">
+          <span class="slot-title">Voice clips (multiple OK)</span>
+          <label class="btn sm load-btn" for="announceFile">Add samples</label>
+          <input type="file" id="announceFile" accept="audio/*" multiple>
+          <div class="file-list" id="announceFileList">no samples loaded</div>
+          <button type="button" class="clear-link" id="announceClear">Clear</button>
+        </div>
+      </div>
+
+      <div class="strip master" data-strip="master">
+        <div class="strip-label">Master</div>
+        <canvas class="meter" id="meterMaster" width="18" height="110"></canvas>
+        <div class="fader-wrap"><input type="range" class="fader" id="masterLevel" min="0" max="100" value="80" aria-label="Master level"></div>
+        <div class="readout" id="masterReadout">80</div>
+        <div class="sublabel">Level</div>
+        <div class="knob-row">
+          <label for="reverbAmt">Room size <output id="reverbAmtOut">25</output></label>
+          <input type="range" id="reverbAmt" min="0" max="100" value="25">
+        </div>
+        <div class="knob-row">
+          <label for="chimeAmt">PA chime <output id="chimeAmtOut">70</output></label>
+          <input type="range" id="chimeAmt" min="0" max="100" value="70">
+        </div>
       </div>
     </div>
 
-    <div class="strip" data-strip="announce">
-      <div class="strip-label">PA ANNOUNCE</div>
-      <canvas class="meter" id="meterAnnounce" width="18" height="110"></canvas>
-      <div class="fader-wrap"><input type="range" class="fader" id="announceLevel" min="0" max="100" value="65"></div>
-      <div class="readout" id="announceReadout">65</div>
-      <div class="sublabel">LEVEL</div>
-      <div class="knob-row">
-        <label>AVG GAP (SEC)</label>
-        <input type="range" id="announceInterval" min="20" max="150" value="60">
-      </div>
-      <div class="sample-slot">
-        <label class="slot-title">VOICE CLIPS (MULTIPLE OK)</label>
-        <label class="load-btn" for="announceFile">ADD SAMPLE(S)</label>
-        <input type="file" id="announceFile" accept="audio/*" multiple>
-        <div class="file-list" id="announceFileList">no samples loaded</div>
-        <span class="clear-link" id="announceClear">CLEAR</span>
-      </div>
+    <div class="transport">
+      <button id="playBtn" class="btn primary">&#9654;&nbsp; Start</button>
+      <button id="stopBtn" class="btn danger" disabled>&#9632;&nbsp; Stop</button>
+      <div class="status" id="status">STOPPED</div>
     </div>
+  </section>
 
-    <div class="strip master" data-strip="master">
-      <div class="strip-label">MASTER</div>
-      <canvas class="meter" id="meterMaster" width="18" height="110"></canvas>
-      <div class="fader-wrap"><input type="range" class="fader" id="masterLevel" min="0" max="100" value="80"></div>
-      <div class="readout" id="masterReadout">80</div>
-      <div class="sublabel">LEVEL</div>
-      <div class="knob-row">
-        <label>ROOM SIZE</label>
-        <input type="range" id="reverbAmt" min="0" max="100" value="25">
-      </div>
-      <div class="knob-row">
-        <label>PA CHIME</label>
-        <input type="range" id="chimeAmt" min="0" max="100" value="70">
-      </div>
-    </div>
-  </div>
-
-  <div class="transport">
-    <button id="playBtn">&#9654; START</button>
-    <button id="stopBtn" disabled>&#9632; STOP</button>
-    <div class="status" id="status">STOPPED</div>
-  </div>
-
-  <div class="export">
-    <div class="export-title">EXPORT LOOP FILE (WAV)</div>
+  <section class="panel">
+    <div class="panel-header"><h2>Export loop file (WAV)</h2></div>
     <div class="export-row">
-      <select id="exportDuration">
+      <select id="exportDuration" class="field" aria-label="Loop length">
         <option value="60">1 minute</option>
         <option value="120">2 minutes</option>
         <option value="300" selected>5 minutes</option>
         <option value="600">10 minutes</option>
       </select>
-      <button id="exportBtn">RENDER &amp; DOWNLOAD WAV</button>
+      <button id="exportBtn" class="btn primary">Render &amp; download WAV</button>
     </div>
     <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-    <div class="export-note" id="exportNote">Load a crowd loop, some equipment one-shots, and a voice clip or two above (drag in real recordings — see the links in chat), then hit Start to audition or Export to render a loop file for QLab/vMix. The chime before each announcement is the only synthesized element left; everything else is your real audio, mixed and randomly scheduled.</div>
-  </div>
-</div>
+    <div class="hint" id="exportNote">Load a crowd loop, some equipment one-shots, and a voice clip or two above, then press Start to audition or Render to make a loop file for QLab or vMix. The chime before each announcement is the only synthesized sound; everything else is your own audio, mixed and randomly scheduled. Your files stay on this device and are never uploaded.</div>
+  </section>
+</main>
 
 <script>
 (function(){
@@ -570,13 +420,13 @@ select{
     const ctx2 = canvas.getContext('2d');
     const w = canvas.width, h = canvas.height;
     ctx2.clearRect(0,0,w,h);
-    ctx2.fillStyle = '#0a0a0b';
+    ctx2.fillStyle = '#0B0E11';
     ctx2.fillRect(0,0,w,h);
     const barH = Math.min(h, level*h*3.2);
     const grad = ctx2.createLinearGradient(0,h,0,0);
-    grad.addColorStop(0,'#3ecf6e');
-    grad.addColorStop(0.7,'#e8c547');
-    grad.addColorStop(1,'#e8544a');
+    grad.addColorStop(0,'#3FB950');
+    grad.addColorStop(0.7,'#E8A33D');
+    grad.addColorStop(1,'#E5534B');
     ctx2.fillStyle = grad;
     ctx2.fillRect(2, h-barH, w-4, barH);
   }
@@ -651,6 +501,7 @@ select{
     $('playBtn').disabled = true;
     $('stopBtn').disabled = false;
     $('status').textContent = 'RUNNING';
+    $('status').classList.add('live');
     $('powerLight').classList.add('on');
   });
 
@@ -665,6 +516,7 @@ select{
     $('playBtn').disabled = false;
     $('stopBtn').disabled = true;
     $('status').textContent = 'STOPPED';
+    $('status').classList.remove('live');
     $('powerLight').classList.remove('on');
   });
 
@@ -688,6 +540,11 @@ select{
   });
   $('reverbAmt').addEventListener('input', e=>{
     if(liveGraphNodes) liveGraphNodes.reverbSend.gain.value = e.target.value/100;
+  });
+
+  // Show the value of each small slider next to its label.
+  ['equipDensity','announceInterval','reverbAmt','chimeAmt'].forEach(id=>{
+    $(id).addEventListener('input', e=>{ $(id+'Out').textContent = e.target.value; });
   });
 
   // ---------- WAV encoding ----------
