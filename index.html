@@ -8,14 +8,9 @@
 <meta name="theme-color" content="#0B0E11">
 <link rel="icon" type="image/svg+xml" href="assets/logos/favicon.svg">
 <link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="site/chrome.css">
 <style>
-  .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
-  header.app-header{background:var(--bg-raised);border-bottom:1px solid var(--border)}
-  header.app-header .wrap{display:flex;align-items:center;min-height:72px;gap:12px}
-  header.app-header img{width:56px;height:auto;display:block}
-  header.app-header .title{font-size:20px;line-height:24px}
-  header.app-header a.back{margin-left:auto;color:var(--text-muted);text-decoration:none;font:500 12px/16px var(--font-display);letter-spacing:.12em;text-transform:uppercase;min-height:44px;display:inline-flex;align-items:center}
-  header.app-header a.back:hover{color:var(--accent)}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
   .rig{display:flex;flex-direction:column;gap:24px;padding-top:24px;padding-bottom:48px}
   .intro{font-size:15px;line-height:22px;color:var(--text-muted);max-width:72ch;margin:0}
 
@@ -71,13 +66,21 @@
   .progress-fill{height:100%;width:0%;background:var(--accent);transition:width .3s}
   .hint{font-size:14px;line-height:20px;color:var(--text-muted);margin-top:16px;max-width:72ch}
   @media (max-width:520px){.wrap{padding:0 16px}.strip{min-width:140px}.panel{padding:16px}}
+  /* Page intro, same pattern as the Cue Flash page */
+  .app-intro{display:flex;align-items:center;justify-content:space-between;gap:48px;padding-top:48px;padding-bottom:8px}
+  .app-intro .eyebrow{font:500 12px/16px var(--font-display);letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted)}
+  .app-intro h1{font-family:var(--font-display);font-weight:600;text-transform:uppercase;letter-spacing:.02em;font-size:56px;line-height:60px;margin:12px 0 16px}
+  .app-intro .lead{margin:0;font-size:18px;line-height:28px;color:var(--text-muted);max-width:60ch}
+  .app-intro .intro-art{flex:none;width:240px;aspect-ratio:4/3;background:var(--bg-raised);border:1px solid var(--border);border-radius:4px;display:flex;align-items:center;justify-content:center}
+  .app-intro .intro-art img{width:52%;height:auto}
+  .uc-footer{margin-top:48px}
+  @media (max-width:700px){.app-intro{padding-top:32px}.app-intro .intro-art{display:none}.app-intro h1{font-size:40px;line-height:44px}}
 </style>
 </head>
 <body>
-<header class="app-header"><div class="wrap"><img src="assets/logos/tern-amb-mark-on-dark.svg" alt=""><span class="title">Terminal Ambient Mixer</span><a class="back" href="https://apps.upstage.systems/">All apps</a></div></header>
+<header class="uc-header"><div class="uc-wrap"><a class="uc-logo" href="https://upstage.systems/" aria-label="Upstage Systems home"><img src="site/lockup-horizontal-on-dark.svg" alt="Upstage Systems" width="180" height="51"></a><nav class="uc-nav" aria-label="Main"><a href="https://upstage.systems/#recent">Recent</a><a href="https://upstage.systems/#earlier">Earlier</a><a href="https://apps.upstage.systems/" aria-current="page">Apps</a></nav></div></header>
+<section class="uc-wrap app-intro"><div><div class="eyebrow">Sound · Airport ambience</div><h1>Terminal Ambient Mixer</h1><p class="lead">Builds airport terminal ambience from your own samples. Load a crowd loop, some equipment one-shots and a few PA announcements, set the mix and how often things happen, then audition it live or render a WAV loop for QLab or vMix.</p></div><div class="intro-art"><img src="assets/logos/tern-amb-mark-on-dark.svg" alt="Terminal Ambient Mixer mark"></div></section>
 <main class="wrap rig">
-  <p class="intro">Builds airport terminal ambience from your own samples. Load a crowd loop, some equipment one-shots and a few PA announcements, set the mix and how often things happen, then audition it live or render a WAV loop for QLab or vMix.</p>
-
   <section class="panel">
     <div class="panel-header">
       <h2>Mixer</h2>
@@ -176,6 +179,7 @@
     <div class="hint" id="exportNote">Load a crowd loop, some equipment one-shots, and a voice clip or two above, then press Start to audition or Render to make a loop file for QLab or vMix. The chime before each announcement is the only synthesized sound; everything else is your own audio, mixed and randomly scheduled. Your files stay on this device and are never uploaded.</div>
   </section>
 </main>
+<footer class="uc-footer"><div class="uc-wrap"><img src="site/mark-on-dark.svg" alt=""><div class="uc-name">Douglas Reese</div></div></footer>
 
 <script>
 (function(){
